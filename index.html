@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConferId | Gestão de Rotas e Ativos Retornáveis</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-8 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-slate-900 text-white font-bold text-xl mb-3">CI</div>
+        <h1 class="text-2xl font-bold text-slate-900">ConferId</h1>
+        <p class="text-sm text-slate-500 mt-1">Expedição &harr; Recebimento &bull; Rotas e Ativos</p>
+        <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">
+          AMBIENTE DE DEMONSTRAÇÃO (PORTFÓLIO)
+        </span>
+      </div>
+
+      <button type="button" id="btnEntrarDemo"
+        class="w-full mb-5 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition shadow-sm">
+        Entrar na Demonstração (1 Clique)
+      </button>
+
+      <div class="relative flex py-2 items-center mb-4">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-xs text-slate-400 uppercase">ou testar formulário de login</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Usuário</label>
+          <input id="loginUser" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"
+            value="operador.demo" placeholder="Ex: operador.demo"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Senha</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autocomplete="current-password" value="123456" placeholder="••••••"
+              class="w-full px-3.5 py-2.5 pr-20 rounded-lg border border-slate-300 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+            <button type="button" data-toggle-password="loginPassword"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">
+              Mostrar
+            </button>
+          </div>
+        </div>
+        <p id="loginError" class="text-sm text-red-600 hidden"></p>
+        <button type="submit"
+          class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg transition">
+          Entrar
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-400 text-center mt-4">
+        Dados fictícios salvos localmente no navegador. Nenhuma credencial real é necessária.
+      </p>
+    </div>
+  </div>
+
+  <!-- TELA DE TROCA DE SENHA -->
+  <div id="senhaScreen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-8 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-500 text-white font-bold text-xl mb-3">!</div>
+        <h1 class="text-xl font-bold text-slate-900">Alterar Senha</h1>
+        <p class="text-sm text-slate-500 mt-1">Informe a senha atual da demonstração e defina uma nova senha local.</p>
+        <p id="senhaUsuarioBadge" class="text-xs font-semibold text-slate-700 bg-slate-100 inline-block px-3 py-1 rounded-full mt-3"></p>
+      </div>
+
+      <form id="formAlterarSenha" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Senha atual</label>
+          <div class="relative">
+            <input id="senhaAtual" type="password" required placeholder="Padrão demo: 123456"
+              class="w-full px-3.5 py-2.5 pr-20 rounded-lg border border-slate-300 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+            <button type="button" data-toggle-password="senhaAtual"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">
+              Mostrar
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Nova senha (mínimo 6 caracteres)</label>
+          <div class="relative">
+            <input id="senhaNova" type="password" required minlength="6" placeholder="Crie sua nova senha"
+              class="w-full px-3.5 py-2.5 pr-20 rounded-lg border border-slate-300 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+            <button type="button" data-toggle-password="senhaNova"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">
+              Mostrar
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Confirmar nova senha</label>
+          <div class="relative">
+            <input id="senhaConfirma" type="password" required minlength="6" placeholder="Repita a nova senha"
+              class="w-full px-3.5 py-2.5 pr-20 rounded-lg border border-slate-300 focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+            <button type="button" data-toggle-password="senhaConfirma"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1">
+              Mostrar
+            </button>
+          </div>
+        </div>
+
+        <p id="senhaError" class="text-sm text-red-600 hidden"></p>
+
+        <button type="submit"
+          class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition">
+          Atualizar Senha
+        </button>
+
+        <div class="flex justify-center pt-1">
+          <button type="button" id="btnVoltarSenha" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
+            Voltar para o sistema
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col">
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center font-bold text-sm">CI</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-bold leading-tight">ConferId</h1>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">MODO DEMO</span>
+            </div>
+            <p class="text-xs text-slate-300" id="userBadge">Conectado</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnNovoRomaneio" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition">
+            + Novo Romaneio
+          </button>
+          <button id="btnImportarJson" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium rounded-lg transition">
+            Importar JSON
+          </button>
+          <button id="btnRestaurarDemo" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-sm font-medium rounded-lg transition">
+            Restaurar Demo
+          </button>
+          <button id="btnAbrirSenha" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-medium rounded-lg transition">
+            Senha
+          </button>
+          <button id="btnSair" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded-lg transition">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Em Rota</p>
+          <p id="cntEmRota" class="text-2xl font-bold text-sky-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">No Pátio (Aguardando)</p>
+          <p id="cntChegou" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Recebido no CD</p>
+          <p id="cntRecebido" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Total Listado</p>
+          <p id="cntTotal" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="flex flex-wrap gap-2" id="filterTabs">
+          <button data-filter="TODOS" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-900 text-white">Todos</button>
+          <button data-filter="EM_ROTA" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Em Rota</button>
+          <button data-filter="CHEGOU_CD" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">No Pátio (Aguardando)</button>
+          <button data-filter="RECEBIDO_CD" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Recebido no CD</button>
+        </div>
+        <input id="searchInput" type="text" placeholder="Pesquisar romaneio, placa, motorista ou rota..."
+          class="w-full md:w-80 px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+      </div>
+
+      <div id="romaneiosList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="col-span-full text-center py-12 text-slate-400">Carregando romaneios...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: DETALHES -->
+  <div id="modalDetalhes" class="fixed inset-0 modal-bg hidden z-40 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden my-6 border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h2 class="font-bold text-lg">Romaneio <span id="dTituloRom"></span></h2>
+          <span id="dBadgeStatus"></span>
+        </div>
+        <button data-close="modalDetalhes" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div id="dCorpo" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm"></div>
+      <div id="dRodape" class="px-6 py-3.5 bg-slate-50 border-t flex flex-wrap justify-between items-center gap-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVO / EDITAR ROMANEIO -->
+  <div id="modalNovo" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <h2 id="modalNovoTitulo" class="font-bold text-lg">Cadastrar Romaneio (Expedição)</h2>
+        <button data-close="modalNovo" class="text-slate-300 hover:text-white text-xl">&times;</button>
+      </div>
+      <form id="formNovo" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="nEditId" />
+
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-sky-900 uppercase">Preenchimento Automático (IA Multimodal — Demo)</p>
+              <p id="statusLeituraIA" class="text-xs text-sky-700 mt-0.5">
+                Envie qualquer foto/PDF para testar a compressão + extração simulada, ou clique em "Simular Leitura".
+              </p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" id="btnSimularIA"
+                class="px-3 py-2 bg-white hover:bg-sky-100 border border-sky-300 text-sky-800 text-xs font-semibold rounded-lg whitespace-nowrap transition">
+                Simular Leitura
+              </button>
+              <label class="cursor-pointer px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg text-center whitespace-nowrap transition">
+                Escanear Foto / PDF
+                <input id="inputScanRomaneio" type="file" accept="image/*,application/pdf" multiple class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nº Romaneio *</label>
+            <input id="nRomaneio" required class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Ex: 401205" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Data de Saída</label>
+            <input id="nDataSaida" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Ex: 02/12/2026" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de Frota</label>
+            <select id="nTipoFrota" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+              <option value="Frota Própria">Frota Própria</option>
+              <option value="Transportadora Terceirizada">Transportadora Terceirizada</option>
+              <option value="Agregado">Agregado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Rota / Destino *</label>
+            <input id="nViagem" required class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Ex: Rota Litoral Leste — Varejo" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Volumes</label>
+            <input id="nTotalCaixas" type="number" min="0" value="0" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Placa Prevista</label>
+            <input id="nPlaca" class="w-full px-3 py-2 border rounded-lg text-sm uppercase" placeholder="Ex: BRA2E19" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Motorista Previsto</label>
+            <input id="nMotorista" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Nome do motorista" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t bg-slate-50 p-3.5 rounded-xl space-y-3">
+          <p class="text-xs font-bold text-slate-700 uppercase">Carregamento / Conferência de Saída (Opcional)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Conferente</label>
+              <input id="nCarConferente" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" placeholder="Nome do conferente" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Auxiliares</label>
+              <input id="nCarAuxiliares" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" placeholder="Ex: Lucas, Thiago" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Início (HH:MM)</label>
+              <input id="nCarInicio" type="time" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Término (HH:MM)</label>
+              <input id="nCarFim" type="time" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t">
+          <p class="text-xs font-bold text-slate-700 uppercase mb-2">Ativos Retornáveis Enviados (Saída)</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs text-slate-600 mb-1">Paletes PBR</label><input id="nPal" type="number" min="0" value="0" class="w-full px-3 py-1.5 border rounded-lg text-sm" /></div>
+            <div><label class="block text-xs text-slate-600 mb-1">Chapatex</label><input id="nCha" type="number" min="0" value="0" class="w-full px-3 py-1.5 border rounded-lg text-sm" /></div>
+            <div><label class="block text-xs text-slate-600 mb-1">Caixas Plásticas</label><input id="nCxs" type="number" min="0" value="0" class="w-full px-3 py-1.5 border rounded-lg text-sm" /></div>
+            <div><label class="block text-xs text-slate-600 mb-1">Engradados</label><input id="nEng" type="number" min="0" value="0" class="w-full px-3 py-1.5 border rounded-lg text-sm" /></div>
+            <div><label class="block text-xs text-slate-600 mb-1">Cantoneiras</label><input id="nCan" type="number" min="0" value="0" class="w-full px-3 py-1.5 border rounded-lg text-sm" /></div>
+            <div><label class="block text-xs text-slate-600 mb-1">Barris / Contentores</label><input id="nBar" type="number" min="0" value="0" class="w-full px-3 py-1.5 border rounded-lg text-sm" /></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" data-close="modalNovo" class="px-4 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-50">Cancelar</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">Salvar Romaneio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR JSON -->
+  <div id="modalImportar" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <h2 class="font-bold text-lg">Importar Romaneios (JSON)</h2>
+        <button data-close="modalImportar" class="text-slate-300 hover:text-white text-xl">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-600">Cole abaixo uma lista JSON para cadastrar múltiplos romaneios em lote.</p>
+        <textarea id="jsonInput" rows="8" class="w-full p-3 border rounded-lg font-mono text-xs focus:ring-2 focus:ring-slate-900 focus:outline-none"
+          placeholder='[{"romaneio":"401210","viagem":"Rota Sul - Atacarejo","dataSaida":"02/12/2026","tipoFrota":"Frota Própria","placaPrevista":"MER5G82","motoristaPrevisto":"Ricardo Almeida","totalCaixas":420,"enviados":{"paletes":12,"chapatex":24,"cxsPlasticas":30,"engradados":40,"cantoneiras":16,"barris":0}}]'></textarea>
+        <div class="flex justify-end gap-2">
+          <button data-close="modalImportar" class="px-4 py-2 text-sm rounded-lg border border-slate-300">Cancelar</button>
+          <button id="btnExecutarImportacao" class="px-5 py-2 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white">Importar Todos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECEBIMENTO NO CD -->
+  <div id="modalReceber" class="fixed inset-0 modal-bg hidden z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-xl overflow-hidden my-6">
+      <div class="px-6 py-4 bg-emerald-800 text-white flex justify-between items-center">
+        <div>
+          <h2 class="font-bold text-lg">Conferência de Retorno &mdash; Romaneio <span id="rTituloRom"></span></h2>
+          <p class="text-xs text-emerald-100" id="rSubtitulo"></p>
+        </div>
+        <button data-close="modalReceber" class="text-emerald-200 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <form id="formReceber" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="rId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Placa Real *</label>
+            <input id="rPlacaReal" required class="w-full px-3 py-2 border rounded-lg text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Motorista Real *</label>
+            <input id="rMotoristaReal" required class="w-full px-3 py-2 border rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Doca *</label>
+            <input id="rDoca" required placeholder="Ex: Doca 02" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          </div>
+        </div>
+
+        <div class="border rounded-xl p-3.5 bg-slate-50 space-y-3">
+          <p class="text-xs font-bold text-slate-700 uppercase">Equipe de Recebimento / Conferência (Opcional)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Conferente</label>
+              <input id="rRecConferente" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" placeholder="Nome do conferente" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Auxiliares</label>
+              <input id="rRecAuxiliares" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" placeholder="Ex: Bruno, Diego" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Início (HH:MM)</label>
+              <input id="rRecInicio" type="time" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Término (HH:MM)</label>
+              <input id="rRecFim" type="time" class="w-full px-3 py-1.5 border rounded-lg text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="border rounded-xl overflow-hidden">
+          <div class="bg-slate-50 px-4 py-2 border-b text-xs font-bold text-slate-700 uppercase">Conferência de Ativos Retornáveis</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50 text-xs text-slate-500 border-b">
+                <tr>
+                  <th class="text-left px-4 py-2">Ativo</th>
+                  <th class="text-center px-3 py-2">Enviado</th>
+                  <th class="text-center px-3 py-2">Retornado</th>
+                  <th class="text-center px-3 py-2">Divergência</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaAtivos" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="border rounded-xl p-4 space-y-4 bg-slate-50">
+          <div class="flex flex-wrap gap-6">
+            <label class="flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+              <input id="rTeveAvaria" type="checkbox" class="w-4 h-4 accent-red-600" />
+              Teve Avaria de Carga?
+            </label>
+            <label class="flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+              <input id="rTeveDevolucao" type="checkbox" class="w-4 h-4 accent-amber-600" />
+              Teve Devolução de Produto?
+            </label>
+          </div>
+
+          <div id="secOcorrencias" class="hidden space-y-3 pt-3 border-t border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+                <select id="ocTipo" class="w-full px-2 py-2 border rounded-lg text-xs bg-white">
+                  <option value="Avaria">Avaria</option>
+                  <option value="Devolução">Devolução</option>
+                </select>
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Produto (Catálogo)</label>
+                <select id="ocProduto" class="w-full px-2 py-2 border rounded-lg text-xs bg-white"></select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Qtd</label>
+                <input id="ocQtd" type="number" min="1" value="1" class="w-full px-2 py-2 border rounded-lg text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Unidade</label>
+                <select id="ocUnidade" class="w-full px-2 py-2 border rounded-lg text-xs bg-white">
+                  <option value="Cx">Cx</option>
+                  <option value="Fd">Fd</option>
+                  <option value="Pack">Pack</option>
+                  <option value="Un">Un</option>
+                </select>
+              </div>
+              <div class="sm:col-span-1">
+                <button type="button" id="btnAddOcorrencia" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold">+</button>
+              </div>
+            </div>
+            <div id="listaOcorrencias" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Observações Gerais (obrigatório se houver falta de ativos)</label>
+          <textarea id="rObs" rows="2" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Ex: Faltaram 2 paletes PBR; canhoto de retenção assinado pelo cliente..."></textarea>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t">
+          <button type="button" id="btnReverter"
+            class="hidden px-4 py-2 text-sm font-semibold rounded-lg bg-red-100 hover:bg-red-200 text-red-700">
+            Desfazer Recebimento
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" data-close="modalReceber" class="px-4 py-2 text-sm rounded-lg border border-slate-300">Cancelar</button>
+            <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
+              Confirmar Recebimento
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
